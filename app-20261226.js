@@ -10,7 +10,7 @@
   var logoutBtn = document.getElementById('logoutBtn');
   var adminTab = document.getElementById('adminTab');
 
-  var state = { session: null, profile: null, timer: null, adminTab: 'kyc' };
+  var state = { session: null, profile: null, timer: null, adminTab: 'clients' };
 
   // ---------------------------------------------------------------- helpers
   function esc(s) {
@@ -400,7 +400,7 @@
       appEl.innerHTML = '<div class="card"><div class="msg err">الصفحة دي لفريق العمل بس.</div></div>';
       return;
     }
-    var tabs = [['kyc', 'طلبات KYC'], ['deposits', 'الإيداعات'], ['match', 'المطابقة'], ['agents', 'الوكلاء'], ['recon', 'التسوية']];
+    var tabs = [['clients', 'العملاء'], ['kyc', 'طلبات KYC'], ['deposits', 'الإيداعات'], ['match', 'المطابقة'], ['agents', 'الوكلاء'], ['recon', 'التسوية']];
     appEl.innerHTML = '<div class="card"><h1>لوحة الإدارة</h1>' +
       '<div class="tabs">' + tabs.map(function (t) {
         return '<button type="button" data-atab="' + t[0] + '" class="' + (state.adminTab === t[0] ? 'active' : '') + '">' + t[1] + '</button>';
@@ -411,11 +411,56 @@
       b.addEventListener('click', function () { state.adminTab = b.dataset.atab; renderAdmin(); });
     });
     var body = document.getElementById('adminBody');
+    if (!state.adminTab) state.adminTab = 'clients';
+    if (state.adminTab === 'clients') adminClients(body);
     if (state.adminTab === 'kyc') adminKyc(body);
     if (state.adminTab === 'deposits') adminDeposits(body);
     if (state.adminTab === 'match') adminMatch(body);
     if (state.adminTab === 'agents') adminAgents(body);
     if (state.adminTab === 'recon') adminRecon(body);
+  }
+
+  function adminClients(body) {
+    sb.from('qt_profiles').select('*').order('created_at', { ascending: false }).limit(100).then(function (r) {
+      var rows = r.data || [];
+      body.innerHTML = '<div class="card"><h2>العملاء</h2>' +
+        (rows.length ? '<table><thead><tr><th>رقم العميل</th><th>الاسم</th><th>KYC</th><th>الحالة</th><th></th></tr></thead><tbody>' +
+          rows.map(function (p) {
+            var blocked = !!p.blocked_at;
+            return '<tr' + (blocked ? ' style="background:#fef2f2"' : '') + '>' +
+              '<td class="num">' + esc(p.client_id || '—') + '</td>' +
+              '<td>' + esc(p.full_name || '—') + (blocked && p.blocked_reason ? '<div class="muted">' + esc(p.blocked_reason) + '</div>' : '') + '</td>' +
+              '<td>' + statusPill(p.kyc_status) + '</td>' +
+              '<td>' + (blocked ? '<span class="pill bad">موقوف</span>' : '<span class="pill ok">نشط</span>') + '</td>' +
+              '<td>' + (blocked
+                ? '<button type="button" class="small unblock" data-id="' + esc(p.id) + '">فتح الحساب</button>'
+                : '<button type="button" class="small secondary block" data-id="' + esc(p.id) + '">إيقاف</button>') + '</td></tr>';
+          }).join('') + '</tbody></table>'
+          : '<div class="empty">مفيش عملاء بعد.</div>') + '</div>';
+
+      body.querySelectorAll('.block').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var reason = prompt('سبب إيقاف الحساب (إجباري):');
+          if (reason === null) return;
+          if (reason.trim().length < 3) { alert('لازم سبب واضح'); return; }
+          b.disabled = true;
+          sb.rpc('qt_block_user', { p_user_id: b.dataset.id, p_reason: reason.trim() }).then(function (res) {
+            if (res.error) { alert(errMsg(res.error)); b.disabled = false; return; }
+            adminClients(body);
+          });
+        });
+      });
+      body.querySelectorAll('.unblock').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var note = prompt('سبب فتح الحساب (اختياري):') || null;
+          b.disabled = true;
+          sb.rpc('qt_unblock_user', { p_user_id: b.dataset.id, p_reason: note }).then(function (res) {
+            if (res.error) { alert(errMsg(res.error)); b.disabled = false; return; }
+            adminClients(body);
+          });
+        });
+      });
+    });
   }
 
   function adminKyc(body) {
@@ -620,8 +665,19 @@
   }
 
   // ---------------------------------------------------------------- router
+  function renderBlocked() {
+    stopPoll();
+    tabbar.classList.add('hidden');
+    logoutBtn.classList.remove('hidden');
+    appEl.innerHTML = '<div class="card"><h1>حسابك موقوف</h1>' +
+      '<div class="msg err">حسابك موقوف، كلّم الدعم.</div>' +
+      '<p class="muted">الرصيد والحركات والمستندات محفوظة زي ما هي، ومش هيضيع حاجة. فريق الدعم يقدر يوضح السبب ويفتح الحساب تاني.</p>' +
+      '</div>';
+  }
+
   function render() {
     if (!state.session) { renderAuth('signin'); return; }
+    if (state.profile && state.profile.blocked_at) { renderBlocked(); return; }
     tabbar.classList.remove('hidden');
     logoutBtn.classList.remove('hidden');
     if (isStaff()) adminTab.classList.remove('hidden'); else adminTab.classList.add('hidden');
