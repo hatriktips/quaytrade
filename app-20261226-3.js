@@ -73,11 +73,11 @@
     stopPoll();
     tabbar.classList.add('hidden');
     logoutBtn.classList.add('hidden');
+    var foot = document.querySelector('.foot');
+    if (foot) foot.classList.add('hidden');
     appEl.innerHTML =
       '<div class="card">' +
         '<h1>أهلاً بيك في QuayTrade</h1>' +
-        '<p class="lead">إدارة محافظ الأوراق المالية وصناديق الاستثمار. الحساب بيتفتح بعد التحقق من الهوية، والإيداع بيتم من خلال وكيل QuayMint.</p>' +
-        '<p class="muted" style="margin:-6px 0 14px">QuayTrade مرخصة من الهيئة العامة للرقابة المالية، ترخيص رقم <bdi>26/01542</bdi>.</p>' +
         '<div class="tabs">' +
           '<button type="button" data-mode="signin" class="' + (mode !== 'signup' ? 'active' : '') + '">دخول</button>' +
           '<button type="button" data-mode="signup" class="' + (mode === 'signup' ? 'active' : '') + '">حساب جديد</button>' +
@@ -214,6 +214,7 @@
       '<div class="card">' +
         '<h1>التحقق من الهوية</h1>' +
         '<p class="lead">محتاجين صورة بطاقة الرقم القومي (وش وضهر) وسيلفي. المستندات بتتخزن مشفرة، وبتتفتح للمراجعة بس.</p>' +
+        '<p class="muted">بياناتك بتتعامل وفق ترخيص QuayTrade من الهيئة العامة للرقابة المالية رقم <bdi>26/01542</bdi>، وبتستخدم للتحقق من الهوية ومتطلبات مكافحة غسل الأموال.</p>' +
         '<form id="kycForm">' +
           '<label for="kname">الاسم رباعي كما في البطاقة</label><input id="kname" value="' + esc(p.full_name || '') + '" required>' +
           '<label for="knid">الرقم القومي</label><input id="knid" inputmode="numeric" maxlength="14" value="' + esc(p.national_id || '') + '" required>' +
@@ -681,6 +682,8 @@
     if (state.profile && state.profile.blocked_at) { renderBlocked(); return; }
     tabbar.classList.remove('hidden');
     logoutBtn.classList.remove('hidden');
+    var foot = document.querySelector('.foot');
+    if (foot) foot.classList.remove('hidden');
     if (isStaff()) adminTab.classList.remove('hidden'); else adminTab.classList.add('hidden');
 
     var route = (location.hash || '#/home').replace('#/', '') || 'home';
