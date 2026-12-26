@@ -293,7 +293,7 @@
               '<label for="amount">المبلغ بالجنيه</label>' +
               '<input id="amount" inputmode="decimal" placeholder="5000" required>' +
               '<div class="muted" style="margin-top:6px">أقل مبلغ 100 جنيه.</div>' +
-              '<div style="margin-top:16px"><button type="submit" style="width:100%">اعرض بيانات التحويل</button></div>' +
+              '<div style="margin-top:16px"><button type="submit" style="width:100%">كمّل الإيداع</button></div>' +
             '</form>' +
           '</div>';
 
