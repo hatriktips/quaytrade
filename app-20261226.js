@@ -32,8 +32,8 @@
   function statusPill(status) {
     var map = {
       draft: ['wait', 'لم يبدأ'], under_review: ['warn', 'قيد المراجعة'], approved: ['ok', 'مقبول'], rejected: ['bad', 'مرفوض'],
-      awaiting_transfer: ['wait', 'بانتظار التحويل'], awaiting_agent: ['warn', 'بانتظار تأكيد الوكيل'],
-      review: ['warn', 'قيد المراجعة'], credited: ['ok', 'تم الرصد'], expired: ['wait', 'منتهي']
+      awaiting_transfer: ['wait', 'بانتظار التحويل'], review: ['warn', 'بانتظار المراجعة'],
+      ambiguous: ['warn', 'بانتظار المراجعة'], credited: ['ok', 'تم الرصد'], expired: ['wait', 'منتهي']
     };
     var v = map[status] || ['wait', status || ''];
     return '<span class="pill ' + v[0] + '">' + esc(v[1]) + '</span>';
@@ -164,7 +164,8 @@
         '<div class="card">' +
           '<div class="muted">رصيدك المتاح</div>' +
           '<div class="balance">' + money(bal) + ' <small>جنيه</small></div>' +
-          '<div style="margin-top:6px">' + statusPill(kyc) + '</div>' +
+          '<div style="margin-top:6px">' + statusPill(kyc) +
+            (p.client_id ? ' <span class="pill wait">رقم العميل ' + esc(p.client_id) + '</span>' : '') + '</div>' +
           '<div class="row" style="margin-top:16px">' +
             '<button type="button" id="goDeposit">إيداع</button>' +
             '<button type="button" class="secondary" id="goKyc">التحقق من الهوية</button>' +
@@ -278,14 +279,17 @@
       .then(function (r) {
         var list = r.data || [];
         var active = list.filter(function (d) {
-          return ['awaiting_transfer', 'awaiting_agent', 'review'].indexOf(d.status) >= 0;
+          return ['awaiting_transfer', 'review', 'ambiguous'].indexOf(d.status) >= 0;
         })[0];
 
         var formBlock =
           '<div class="card">' +
             '<h1>إيداع</h1>' +
-            '<p class="lead">بتحوّل من محفظتك لمحفظة وكيل QuayMint، والوكيل بيأكد الاستلام من تطبيق QuayMint، وبعدها رصيدك بيترصد هنا.</p>' +
+            '<p class="lead">بتحوّل من محفظتك الشخصية لمحفظة الاستلام، وترفع سكرين شوت التحويل، وفريقنا بيراجع ويأكد مع الوكيل، وبعدها رصيدك بيترصد هنا.</p>' +
             '<form id="depForm">' +
+              '<label for="sender">هتحوّل من رقم المحفظة</label>' +
+              '<input id="sender" inputmode="tel" placeholder="01xxxxxxxxx" value="' + esc((state.profile && state.profile.wallet_number) || '') + '" required>' +
+              '<div class="muted" style="margin-top:6px">نفس الرقم المسجل باسمك، عشان نطابق التحويل بيه.</div>' +
               '<label for="amount">المبلغ بالجنيه</label>' +
               '<input id="amount" inputmode="decimal" placeholder="5000" required>' +
               '<div class="muted" style="margin-top:6px">أقل مبلغ 100 جنيه.</div>' +
@@ -312,9 +316,11 @@
           ev.preventDefault();
           var btn = form.querySelector('button[type=submit]');
           var amount = Number(String(document.getElementById('amount').value).replace(/[^\d.]/g, ''));
+          var sender = String(document.getElementById('sender').value || '').trim();
           if (!amount) { flash(form.parentNode, 'err', 'اكتب مبلغ صحيح'); return; }
+          if (sender.replace(/[^0-9+]/g, '').length < 10) { flash(form.parentNode, 'err', 'اكتب رقم المحفظة اللي هتحوّل منها'); return; }
           setBusy(btn, true, 'جاري التحضير…');
-          sb.rpc('qt_create_deposit', { p_amount: amount }).then(function (r) {
+          sb.rpc('qt_create_deposit', { p_amount: amount, p_sender_wallet: sender }).then(function (r) {
             if (r.error) throw r.error;
             renderDeposit();
           }).catch(function (e) {
@@ -327,46 +333,53 @@
 
   function depositCard(d) {
     var expired = new Date(d.expires_at) < new Date();
+    var waiting = d.status === 'awaiting_transfer';
     return '<div class="card" id="activeDeposit">' +
       '<div class="admin-head"><h2>طلب إيداع ' + esc(money(d.amount)) + ' جنيه</h2>' + statusPill(d.status) + '</div>' +
-      '<div class="muted" style="margin-bottom:10px">حوّل بنفس المبلغ لمحفظة الوكيل دي، واكتب الكود المرجعي في الملاحظات لو المحفظة بتسمح.</div>' +
-      '<div class="kv"><span>الوكيل</span><span>' + esc(d.agent_name || '—') + '</span></div>' +
-      '<div class="kv"><span>نوع المحفظة</span><span>' + esc(d.wallet_label || '—') + '</span></div>' +
-      '<div class="kv"><span>رقم المحفظة</span><span class="wallet" style="padding:0">' + esc(d.wallet_number || '—') + '</span></div>' +
-      '<div class="code" id="refCode">' + esc(d.ref_code) + '</div>' +
-      '<div class="muted" style="text-align:center;margin-bottom:6px">الكود المرجعي — اكتبه في ملاحظات التحويل</div>' +
-      '<div class="row" style="margin-top:8px">' +
-        '<button type="button" class="secondary" data-copy="' + esc(d.wallet_number || '') + '">انسخ رقم المحفظة</button>' +
-        '<button type="button" class="secondary" data-copy="' + esc(d.ref_code) + '">انسخ الكود</button>' +
-      '</div>' +
-      '<ol class="steps" style="margin-top:16px">' +
+      '<div class="kv"><span>حوّل على</span><span>' + esc(d.wallet_label || 'محفظة') + '</span></div>' +
+      '<div class="wallet">' + esc(d.wallet_number || '—') + '</div>' +
+      '<div class="kv"><span>بتحوّل من</span><span>' + esc(d.sender_wallet || '—') + '</span></div>' +
+      '<div class="muted" style="text-align:center;margin-bottom:10px">حوّل من نفس الرقم ده بالظبط، لأنه اللي بنطابق بيه التحويل.</div>' +
+      '<ol class="steps">' +
         '<li>افتح تطبيق المحفظة وحوّل <strong>' + esc(money(d.amount)) + ' جنيه</strong> للرقم اللي فوق.</li>' +
-        '<li>لو المحفظة بتسأل عن ملاحظات، اكتب الكود <strong>' + esc(d.ref_code) + '</strong>.</li>' +
-        '<li>الوكيل بيأكد الاستلام من تطبيق QuayMint، والرصيد بيترصد هنا أوتوماتيك.</li>' +
+        '<li>خد سكرين شوت لإيصال التحويل من التطبيق.</li>' +
+        '<li>ارفع السكرين شوت هنا، وفريقنا بيراجع ويأكد مع الوكيل، وبعدها الرصيد بيترصد.</li>' +
       '</ol>' +
-      '<div class="kv"><span>ينتهي الكود</span><span>' + esc(dt(d.expires_at)) + '</span></div>' +
-      (d.status === 'awaiting_transfer' && !expired
-        ? '<div class="row" style="margin-top:12px"><button type="button" id="markSent">حوّلت بالفعل</button>' +
-          '<button type="button" class="secondary" id="cancelDep">إلغاء الطلب</button></div>'
-        : '') +
-      (d.status === 'awaiting_agent' ? '<div class="msg info" style="margin-top:12px">مستنيين تأكيد الوكيل. الصفحة بتتحدث لوحدها.</div>' : '') +
-      (d.status === 'review' ? '<div class="msg err" style="margin-top:12px">الطلب محتاج مراجعة من الفريق. هنتواصل معاك.</div>' : '') +
+      (d.screenshot_path
+        ? '<div class="msg ok" style="margin-top:12px">وصل السكرين شوت. طلبك بانتظار المراجعة، وهنبلغك أول ما يترصد.</div>'
+        : (waiting && !expired
+            ? '<label for="shot">سكرين شوت التحويل</label>' +
+              '<input id="shot" type="file" accept="image/*">' +
+              '<div style="margin-top:12px"><button type="button" id="sendShot" style="width:100%">ارفع وأرسل للمراجعة</button></div>'
+            : '')) +
+      (d.status === 'review' || d.status === 'ambiguous'
+        ? '<div class="msg info" style="margin-top:12px">طلبك بانتظار المراجعة. بنطابق التحويل مع تأكيد الوكيل، ومش محتاج تعمل حاجة.</div>' : '') +
+      '<div class="kv" style="margin-top:10px"><span>ينتهي الطلب</span><span>' + esc(dt(d.expires_at)) + '</span></div>' +
+      (waiting && !expired ? '<div style="margin-top:12px"><button type="button" class="secondary" id="cancelDep">إلغاء الطلب</button></div>' : '') +
     '</div>';
   }
 
   function wireDepositCard(d) {
-    appEl.querySelectorAll('[data-copy]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var v = b.getAttribute('data-copy');
-        if (navigator.clipboard) navigator.clipboard.writeText(v);
-        b.textContent = 'اتنسخ';
-        setTimeout(function () { b.textContent = b.textContent.indexOf('محفظة') >= 0 ? 'انسخ رقم المحفظة' : 'انسخ الكود'; }, 1500);
+    var send = document.getElementById('sendShot');
+    if (send) send.addEventListener('click', function () {
+      var f = document.getElementById('shot').files[0];
+      if (!f) { alert('اختار صورة السكرين شوت الأول'); return; }
+      var uid = state.session.user.id;
+      var ext = (f.name.split('.').pop() || 'jpg').toLowerCase();
+      var path = uid + '/transfer-' + d.id + '-' + Date.now() + '.' + ext;
+      send.disabled = true;
+      send.textContent = 'جاري الرفع…';
+      sb.storage.from('kyc').upload(path, f, { upsert: true, contentType: f.type }).then(function (r) {
+        if (r.error) throw r.error;
+        return sb.rpc('qt_attach_screenshot', { p_id: d.id, p_path: path });
+      }).then(function (r) {
+        if (r.error) throw r.error;
+        renderDeposit();
+      }).catch(function (e) {
+        alert(errMsg(e));
+        send.disabled = false;
+        send.textContent = 'ارفع وأرسل للمراجعة';
       });
-    });
-    var mark = document.getElementById('markSent');
-    if (mark) mark.addEventListener('click', function () {
-      mark.disabled = true;
-      sb.rpc('qt_mark_transferred', { p_id: d.id }).then(function () { renderDeposit(); });
     });
     var cancel = document.getElementById('cancelDep');
     if (cancel) cancel.addEventListener('click', function () {
@@ -387,7 +400,7 @@
       appEl.innerHTML = '<div class="card"><div class="msg err">الصفحة دي لفريق العمل بس.</div></div>';
       return;
     }
-    var tabs = [['kyc', 'طلبات KYC'], ['deposits', 'الإيداعات'], ['agents', 'الوكلاء'], ['recon', 'التسوية']];
+    var tabs = [['kyc', 'طلبات KYC'], ['deposits', 'الإيداعات'], ['match', 'المطابقة'], ['agents', 'الوكلاء'], ['recon', 'التسوية']];
     appEl.innerHTML = '<div class="card"><h1>لوحة الإدارة</h1>' +
       '<div class="tabs">' + tabs.map(function (t) {
         return '<button type="button" data-atab="' + t[0] + '" class="' + (state.adminTab === t[0] ? 'active' : '') + '">' + t[1] + '</button>';
@@ -400,6 +413,7 @@
     var body = document.getElementById('adminBody');
     if (state.adminTab === 'kyc') adminKyc(body);
     if (state.adminTab === 'deposits') adminDeposits(body);
+    if (state.adminTab === 'match') adminMatch(body);
     if (state.adminTab === 'agents') adminAgents(body);
     if (state.adminTab === 'recon') adminRecon(body);
   }
@@ -463,21 +477,99 @@
     sb.from('qt_deposit_requests').select('*').order('created_at', { ascending: false }).limit(60).then(function (r) {
       var rows = r.data || [];
       body.innerHTML = '<div class="card"><h2>طلبات الإيداع</h2>' + (rows.length
-        ? '<table><thead><tr><th>التاريخ</th><th>الكود</th><th>المبلغ</th><th>الحالة</th><th></th></tr></thead><tbody>' +
+        ? '<table><thead><tr><th>التاريخ</th><th>من محفظة</th><th>السكرين شوت</th><th>المبلغ</th><th>الحالة</th><th></th></tr></thead><tbody>' +
           rows.map(function (d) {
-            return '<tr><td>' + esc(day(d.created_at)) + '</td><td class="num">' + esc(d.ref_code) + '</td><td class="num">' +
-              money(d.amount) + '</td><td>' + statusPill(d.status) + '</td><td>' +
-              (['awaiting_transfer', 'awaiting_agent', 'review'].indexOf(d.status) >= 0
+            return '<tr><td>' + esc(day(d.created_at)) + '</td><td class="num">' + esc(d.sender_wallet || '—') + '</td><td>' + (d.screenshot_path
+                ? '<button type="button" class="secondary small shot" data-path="' + esc(d.screenshot_path) + '">السكرين شوت</button>'
+                : '—') + '</td><td class="num">' + money(d.amount) + '</td><td>' + statusPill(d.status) + '</td><td>' +
+              (['awaiting_transfer', 'review', 'ambiguous'].indexOf(d.status) >= 0
                 ? '<button type="button" class="small ok-btn" data-id="' + esc(d.id) + '">رصد يدوي</button>' : '') +
               '</td></tr>';
           }).join('') + '</tbody></table>'
         : '<div class="empty">مفيش طلبات.</div>') + '</div>';
+      body.querySelectorAll('.shot').forEach(function (b) {
+        b.addEventListener('click', function () {
+          sb.storage.from('kyc').createSignedUrl(b.dataset.path, 300).then(function (r) {
+            if (r.error) { alert(errMsg(r.error)); return; }
+            window.open(r.data.signedUrl, '_blank', 'noopener');
+          });
+        });
+      });
       body.querySelectorAll('.ok-btn').forEach(function (b) {
         b.addEventListener('click', function () {
           if (!confirm('ترصد المبلغ ده يدوي؟ الإجراء بيتسجل في سجل التدقيق.')) return;
           b.disabled = true;
           sb.rpc('qt_review_deposit', { p_id: b.dataset.id, p_decision: 'credited', p_note: 'رصد يدوي من لوحة الإدارة' })
             .then(function (r) { if (r.error) { alert(errMsg(r.error)); b.disabled = false; } else adminDeposits(body); });
+        });
+      });
+    });
+  }
+
+  function adminMatch(body) {
+    Promise.all([
+      sb.from('qt_match_queue').select('*').order('created_at', { ascending: true }),
+      sb.from('qt_deposit_requests').select('*').in('status', ['ambiguous', 'review']).order('created_at', { ascending: false }).limit(60),
+      sb.from('qt_confirmations').select('*').order('occurred_at', { ascending: false }).limit(60)
+    ]).then(function (res) {
+      var queue = res[0].data || [];
+      var deposits = res[1].data || [];
+      var confs = res[2].data || [];
+      var byId = {};
+      deposits.forEach(function (d) { byId[d.id] = d; });
+      var confById = {};
+      confs.forEach(function (c) { confById[c.id] = c; });
+
+      if (!queue.length) {
+        body.innerHTML = '<div class="card"><div class="empty">مفيش مطابقات معلقة. أي تحويل بيترصد لوحده لما يكون فيه طلب واحد مطابق.</div></div>';
+        return;
+      }
+
+      var groups = {};
+      queue.forEach(function (q) { (groups[q.confirmation_id] = groups[q.confirmation_id] || []).push(q.deposit_id); });
+
+      body.innerHTML = Object.keys(groups).map(function (cid) {
+        var c = confById[cid] || {};
+        var ids = groups[cid];
+        return '<div class="card" data-cid="' + esc(cid) + '">' +
+          '<h2>تحويل محتاج تحديد</h2>' +
+          '<div class="kv"><span>المبلغ</span><span>' + money(c.amount) + ' جنيه</span></div>' +
+          '<div class="kv"><span>المحفظة</span><span>' + esc(c.wallet_number || '—') + '</span></div>' +
+          '<div class="kv"><span>المرسل</span><span>' + esc(c.sender || '—') + '</span></div>' +
+          '<div class="kv"><span>وقت التأكيد</span><span>' + esc(dt(c.occurred_at)) + '</span></div>' +
+          (c.raw && c.raw.msg_text ? '<div class="msg info">' + esc(c.raw.msg_text) + '</div>' : '') +
+          '<p class="muted">' + ids.length + ' طلبات بنفس المبلغ على نفس المحفظة. اختار الطلب اللي السكرين شوت بتاعه يطابق التحويل.</p>' +
+          ids.map(function (id) {
+            var d = byId[id] || {};
+            return '<div class="doc" style="align-items:flex-start">' +
+              '<div><div><strong>' + money(d.amount) + ' جنيه</strong></div>' +
+              '<div class="muted">' + esc(dt(d.created_at)) + ' · من ' + esc(d.sender_wallet || '—') + '</div>' +
+              (d.screenshot_path ? '<button type="button" class="secondary small shot" data-path="' + esc(d.screenshot_path) + '">اعرض السكرين شوت</button>' : '<span class="muted">مفيش سكرين شوت</span>') +
+              '</div>' +
+              '<button type="button" class="small pick" data-id="' + esc(id) + '">ارصد للطلب ده</button>' +
+            '</div>';
+          }).join('') +
+        '</div>';
+      }).join('');
+
+      body.querySelectorAll('.shot').forEach(function (b) {
+        b.addEventListener('click', function () {
+          sb.storage.from('kyc').createSignedUrl(b.dataset.path, 300).then(function (r) {
+            if (r.error) { alert(errMsg(r.error)); return; }
+            window.open(r.data.signedUrl, '_blank', 'noopener');
+          });
+        });
+      });
+      body.querySelectorAll('.pick').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var card = b.closest('[data-cid]');
+          if (!confirm('ترصد المبلغ للطلب ده؟ الطلبات التانية هترجع للمراجعة.')) return;
+          card.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+          sb.rpc('qt_resolve_match', { p_confirmation_id: card.dataset.cid, p_deposit_id: b.dataset.id })
+            .then(function (r) {
+              if (r.error) { alert(errMsg(r.error)); card.querySelectorAll('button').forEach(function (x) { x.disabled = false; }); return; }
+              adminMatch(body);
+            });
         });
       });
     });
