@@ -77,6 +77,7 @@
       '<div class="card">' +
         '<h1>أهلاً بيك في QuayTrade</h1>' +
         '<p class="lead">إدارة محافظ الأوراق المالية وصناديق الاستثمار. الحساب بيتفتح بعد التحقق من الهوية، والإيداع بيتم من خلال وكيل QuayMint.</p>' +
+        '<p class="muted" style="margin:-6px 0 14px">QuayTrade مرخصة من الهيئة العامة للرقابة المالية، ترخيص رقم <bdi>26/01542</bdi>.</p>' +
         '<div class="tabs">' +
           '<button type="button" data-mode="signin" class="' + (mode !== 'signup' ? 'active' : '') + '">دخول</button>' +
           '<button type="button" data-mode="signup" class="' + (mode === 'signup' ? 'active' : '') + '">حساب جديد</button>' +
