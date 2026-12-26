@@ -184,9 +184,9 @@
             : '<div class="empty">مفيش حركات لسه. أول إيداع هيظهر هنا.</div>') +
         '</div>' +
         (deposits.length
-          ? '<div class="card"><h2>طلبات الإيداع</h2><table><thead><tr><th>التاريخ</th><th>الكود</th><th>الحالة</th><th>المبلغ</th></tr></thead><tbody>' +
+          ? '<div class="card"><h2>طلبات الإيداع</h2><table><thead><tr><th>التاريخ</th><th>الحالة</th><th>المبلغ</th></tr></thead><tbody>' +
             deposits.map(function (d) {
-              return '<tr><td>' + esc(day(d.created_at)) + '</td><td class="num">' + esc(d.ref_code) + '</td><td>' +
+              return '<tr><td>' + esc(day(d.created_at)) + '</td><td>' +
                 statusPill(d.status) + '</td><td class="num">' + money(d.amount) + '</td></tr>';
             }).join('') + '</tbody></table></div>'
           : '');
@@ -300,9 +300,9 @@
         var activeBlock = active ? depositCard(active) : '';
 
         var history = list.length
-          ? '<div class="card"><h2>طلبات سابقة</h2><table><thead><tr><th>التاريخ</th><th>الكود</th><th>الحالة</th><th>المبلغ</th></tr></thead><tbody>' +
+          ? '<div class="card"><h2>طلبات سابقة</h2><table><thead><tr><th>التاريخ</th><th>الحالة</th><th>المبلغ</th></tr></thead><tbody>' +
             list.map(function (d) {
-              return '<tr><td>' + esc(day(d.created_at)) + '</td><td class="num">' + esc(d.ref_code) + '</td><td>' +
+              return '<tr><td>' + esc(day(d.created_at)) + '</td><td>' +
                 statusPill(d.status) + '</td><td class="num">' + money(d.amount) + '</td></tr>';
             }).join('') + '</tbody></table></div>'
           : '';
