@@ -9,7 +9,6 @@
 "أهلاً بيك في QuayTrade": "Welcome to QuayTrade",
 "البريد الإلكتروني": "Email",
 "كلمة السر": "Password",
-"الحساب بيتقفل بعد 5 محاولات دخول غلط": "The account locks after 5 wrong sign-in attempts.",
 "بالمتابعة أنت موافق على الشروط وسياسة الخصوصية وسياسة المخاطر": "By continuing you agree to the terms, the privacy policy and the risk policy.",
 "دخول": "Sign in",
 "حساب جديد": "Create account",
@@ -385,7 +384,11 @@
 "الكود غلط": "Wrong code",
 "غير معروف": "Unknown",
 "اختياري": "optional",
-"إجباري": "required"
+"إجباري": "required",
+"الحساب بيتقفل بعد 5 محاولات دخول غلط": "The account locks after 5 wrong sign-in attempts",
+"الطلب اتلغى": "Request cancelled",
+"QuayTrade — إدارة محافظ الأوراق المالية": "QuayTrade — Securities and fund management",
+"منصة QuayTrade لإدارة محافظ الأوراق المالية وصناديق الاستثمار.": "QuayTrade — managing securities portfolios and investment funds."
 } };
 
   var LANGS = {
@@ -410,7 +413,7 @@
     if (!keys.length) return;
     var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
     keys.forEach(function (k) { MAP[k] = DICT.en[k]; });
-    RX = new RegExp(keys.map(esc).join('|'), 'g');
+    RX = new RegExp(keys.map(function (k) { return '(?<![\\u0600-\\u06FF])' + esc(k) + '(?![\\u0600-\\u06FF])'; }).join('|'), 'g');
   })();
 
   function translate(text) {
