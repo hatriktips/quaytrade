@@ -442,7 +442,9 @@
 "التغير ‎": "Change ",
 "حيازتك 0": "Your holding 0",
 "جنيه / برميل": "EGP / barrel",
-"مؤشرات السوق": "Market indices"
+"مؤشرات السوق": "Market indices",
+"سقف الشراء لكل عميل": "Buying cap per client",
+"من الذهب)": "from gold)"
 } };
 
   var LANGS = {
