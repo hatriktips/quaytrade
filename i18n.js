@@ -394,7 +394,24 @@
 "في رصيدك.": "to your balance.",
 "في رصيدك": "to your balance",
 "السكرين شوت": "Screenshot",
-"تم": "Done"
+"تم": "Done",
+"للجرام،": "per gram,",
+"للجرام": "per gram",
+"بالجرام": "in grams",
+"للرقم اللي فوق.": "to the number above.",
+"للرقم اللي فوق": "to the number above",
+"فودافون كاش": "Vodafone Cash",
+"دعم غير مقروء:": "Unread support:",
+"— السبب:": "— reason:",
+"— اتلغى": "— cancelled",
+"— محجوز": "— held",
+"تسوية": "Reconciliation",
+"طلبك مستني موافقة فريق العمل. المبلغ محجوز ومش متاح للسحب تاني": "Your request is waiting for the team's approval. The amount is held and cannot be withdrawn again.",
+"محفظتك الشخصية لمحفظة الاستلام، وترفع سكرين شوت التحويل، وفريقنا بيراجع ويأكد مع الوكيل، وبعدها رصيدك بيترصد هنا.": "your personal wallet to the receiving wallet, upload the transfer screenshot, our team checks it with the agent, then your balance is credited here.",
+"بتحوّل من محفظتك الشخصية لمحفظة الاستلام، وترفع سكرين شوت التحويل، وفريقنا بيراجع ويأكد مع الوكيل، وبعدها رصيدك بيترصد هنا": "You send from your personal wallet to the receiving wallet, upload the transfer screenshot, our team checks it with the agent, then your balance is credited here.",
+"جنيه،": "EGP,",
+"جنيه.": "EGP.",
+"لكل جرام": "per gram"
 } };
 
   var LANGS = {
