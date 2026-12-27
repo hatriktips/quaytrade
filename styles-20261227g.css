@@ -127,3 +127,8 @@ body.holding .wrap{padding-top:60px}
 .bubble.me{background:#eef2f9;margin-inline-start:auto}
 .bubble.them{background:var(--ok-bg)}
 textarea{resize:vertical}
+
+/* left-to-right mirrors of the two physical text alignments */
+[dir=ltr] th,[dir=ltr] td{text-align:left}
+[dir=ltr] .kv span:last-child{text-align:right}
+[dir=ltr] .tabs,[dir=ltr] .chips{direction:ltr}
