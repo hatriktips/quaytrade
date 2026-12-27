@@ -151,3 +151,5 @@ textarea{resize:vertical}
 
 .idx-strip{scrollbar-width:none}
 .idx-strip::-webkit-scrollbar{display:none}
+
+input[inputmode="decimal"],input[inputmode="numeric"],input[type="number"]{direction:ltr;text-align:right}
