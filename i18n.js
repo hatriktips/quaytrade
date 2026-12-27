@@ -444,7 +444,10 @@
 "جنيه / برميل": "EGP / barrel",
 "مؤشرات السوق": "Market indices",
 "سقف الشراء لكل عميل": "Buying cap per client",
-"من الذهب)": "from gold)"
+"من الذهب)": "from gold)",
+"الأسعار بتتحدث كل دقيقتين": "Prices refresh every 2 minutes",
+"الأسعار بتتحدّث كل دقيقتين": "Prices refresh every 2 minutes",
+"· الدولار": "· USD"
 } };
 
   var LANGS = {
