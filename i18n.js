@@ -430,7 +430,18 @@
 "الهوامش": "Spreads",
 "من الذهب": "from gold",
 "مدة القفل (أيام)": "Lock period (days)",
-"الرقم ده بيحدد نسبة الهوامش لكل الأدوات (": "This number sets the spread percentage for every instrument ("
+"الرقم ده بيحدد نسبة الهوامش لكل الأدوات (": "This number sets the spread percentage for every instrument (",
+"ناسداك": "Nasdaq",
+"داو جونز": "Dow Jones",
+"داكس": "DAX",
+"فوتسي 100": "FTSE 100",
+"مؤشر EGX30": "EGX30",
+"دولار / جنيه": "USD / EGP",
+"دولار / EGP": "USD / EGP",
+"جنيه / جرام": "EGP / g",
+"التغير ‎": "Change ",
+"حيازتك 0": "Your holding 0",
+"جنيه / برميل": "EGP / barrel"
 } };
 
   var LANGS = {
