@@ -153,3 +153,6 @@ textarea{resize:vertical}
 .idx-strip::-webkit-scrollbar{display:none}
 
 input[inputmode="decimal"],input[inputmode="numeric"],input[type="number"]{direction:ltr;text-align:right}
+
+[dir=ltr] .steps li{padding:0 0 14px 34px}
+[dir=ltr] .steps li::before{right:auto;left:0}
