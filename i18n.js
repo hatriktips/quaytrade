@@ -411,7 +411,26 @@
 "بتحوّل من محفظتك الشخصية لمحفظة الاستلام، وترفع سكرين شوت التحويل، وفريقنا بيراجع ويأكد مع الوكيل، وبعدها رصيدك بيترصد هنا": "You send from your personal wallet to the receiving wallet, upload the transfer screenshot, our team checks it with the agent, then your balance is credited here.",
 "جنيه،": "EGP,",
 "جنيه.": "EGP.",
-"لكل جرام": "per gram"
+"لكل جرام": "per gram",
+"مؤشرات السوق — للعرض بس، مش قابلة للتداول": "Market indices — display only, not tradable",
+"التغير ": "Change ",
+"أعلى ": "High ",
+"أدنى ": "Low ",
+"حيازتك ": "Your holding ",
+"سعر قديم": "Stale price",
+"الأسعار بتتحدّث كل دقيقتين · الدولار ": "Prices refresh every 2 minutes · USD ",
+"خام برنت": "Brent crude",
+"خام غرب تكساس": "WTI crude",
+"غاز هنري هَب": "Henry Hub gas",
+"بيتكوين": "Bitcoin",
+"برميل": "barrel",
+"وحدة حرارية": "mmBtu",
+"خصم الشراء (جنيه)": "Buy discount (EGP)",
+"علاوة البيع (جنيه)": "Sell premium (EGP)",
+"الهوامش": "Spreads",
+"من الذهب": "from gold",
+"مدة القفل (أيام)": "Lock period (days)",
+"الرقم ده بيحدد نسبة الهوامش لكل الأدوات (": "This number sets the spread percentage for every instrument ("
 } };
 
   var LANGS = {
