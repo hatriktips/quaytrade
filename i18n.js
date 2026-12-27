@@ -441,7 +441,8 @@
 "جنيه / جرام": "EGP / g",
 "التغير ‎": "Change ",
 "حيازتك 0": "Your holding 0",
-"جنيه / برميل": "EGP / barrel"
+"جنيه / برميل": "EGP / barrel",
+"مؤشرات السوق": "Market indices"
 } };
 
   var LANGS = {
