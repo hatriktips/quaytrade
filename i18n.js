@@ -392,7 +392,9 @@
 "تم رصد إيداعك": "Deposit credited",
 "اترصد": "Credited",
 "في رصيدك.": "to your balance.",
-"في رصيدك": "to your balance"
+"في رصيدك": "to your balance",
+"السكرين شوت": "Screenshot",
+"تم": "Done"
 } };
 
   var LANGS = {
