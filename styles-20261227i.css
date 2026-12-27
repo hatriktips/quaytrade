@@ -113,7 +113,7 @@ body.holding header.top{display:none}
 body.holding .wrap{padding-top:60px}
 
 /* phone-first admin */
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 6px;overflow:visible}
 .chip{flex:0 0 auto;background:#eef2f9;color:var(--navy);border-radius:999px;padding:10px 14px;font-size:13px;font-weight:700;white-space:nowrap;min-height:42px}
 .chip.active{background:var(--navy);color:#fff}
 .item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
@@ -131,7 +131,7 @@ textarea{resize:vertical}
 /* left-to-right mirrors of the two physical text alignments */
 [dir=ltr] th,[dir=ltr] td{text-align:left}
 [dir=ltr] .kv span:last-child{text-align:right}
-[dir=ltr] .tabs,[dir=ltr] .chips{direction:ltr}
+[dir=ltr] .tabs{direction:ltr}
 
 /* markets */
 .idx-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;align-items:stretch;-webkit-overflow-scrolling:touch}
