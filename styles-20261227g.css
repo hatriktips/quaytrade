@@ -148,3 +148,6 @@ textarea{resize:vertical}
 .inst-price{font-size:19px;font-weight:700;margin-top:4px}
 .inst-price small{font-size:12px;font-weight:500;color:#5b6577}
 .inst-meta{font-size:12px;margin-top:4px;line-height:1.6}
+
+.idx-strip{scrollbar-width:none}
+.idx-strip::-webkit-scrollbar{display:none}
